@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>React Basics</title>
+  </head>
+  <body>
+    <div class="js-container"></div>
+ 
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <script type="text/babel">
+        const mypage=(
+        <div>
+          <h1>this is the heading</h1>
+          <p>this is the paragraph {2 +2}</p>
+        </div>
+      );
+      const container = document.querySelector('.js-container');
+      ReactDOM.createRoot(container).render(mypage);
+    </script>
+  </body>
+</html>
