@@ -1,6 +1,6 @@
 import './header.css'
 import './homepage.css'
-import '../index.css'
+
 
 function HomePage() {
     
