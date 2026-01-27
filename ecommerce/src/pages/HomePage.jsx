@@ -1,21 +1,19 @@
 import axios from 'axios'
 import { useEffect, useState } from 'react';
 import Header from '../components/Header';
-
+import  formatMoney from '../utils/money'
 import './homepage.css'
 
 
-function HomePage() {
+function HomePage({cart}) {
 
     const [products,setProducts] = useState([]);
-    const [cart,setCart] = useState([]);
+    
 
     useEffect(()=>{
         axios.get('api/products')
          .then(res=>setProducts(res.data))
-
-        axios.get('api/cart-items')
-         .then(res=>setCart(res.data))
+         
     },[])
 
     // fetch('http://localhost:3000/api/products')
@@ -28,7 +26,7 @@ function HomePage() {
     return(
         <> 
             <title>Homepage</title>
-
+            
             <Header cart={cart}></Header>
             <div className="home-page">
             <div className="products-grid">
@@ -56,7 +54,7 @@ function HomePage() {
                             </div>
 
                             <div className="product-price">
-                                ${((product.priceCents)/100).toFixed(2)}
+                                {formatMoney(product.priceCents)}
                             </div>
 
                             <div className="product-quantity-container">
