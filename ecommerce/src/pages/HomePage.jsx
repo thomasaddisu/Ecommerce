@@ -5,9 +5,12 @@ import './homepage.css'
 
 
 function HomePage() {
+    fetch('http://localhost:3000/api/products')
+    .then(res=>res.json())
+    .then(data=>console.log(data))
+    .catch(err=>console.error(err))
     
     
-    console.log("here")
     return(
         <> 
             <title>Homepage</title>
@@ -20,7 +23,7 @@ function HomePage() {
                     products.map((product)=>{
                         return(
                         <>
-                            <div className="product-container">
+                            <div className="product-container" >
                             <div className="product-image-container">
                                 <img className="product-image"
                                 src={product.image} />
