@@ -7,6 +7,7 @@ import './homepage.css'
 function HomePage() {
     
     
+    console.log("here")
     return(
         <> 
             <title>Homepage</title>
