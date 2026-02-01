@@ -9,9 +9,12 @@ export function OrdersPage({ cart }) {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-    axios.get("/api/orders?expand=products").then((response) => {
-      setOrders(response.data);
-    });
+    const fetchOrderData = async () => {
+      const res = await axios.get("/api/orders?expand=products");
+      setOrders(res.data)
+    }
+    
+    fetchOrderData();
   }, []);
 
   return (
