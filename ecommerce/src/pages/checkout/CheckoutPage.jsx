@@ -38,7 +38,7 @@ function CheckoutPage({ cart, loadCart}) {
         <div className="checkout-grid">
           <OrderSumamry cart={cart} deliveryOptions={deliveryOptions} loadCart={loadCart}/>
 
-          <PaymentSummary paymentSummary={paymentSummary}/>
+          <PaymentSummary paymentSummary={paymentSummary} loadCart={loadCart}/>
         </div>
       </div>
     </>
