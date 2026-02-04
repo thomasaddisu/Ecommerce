@@ -2,9 +2,9 @@ import axios from "axios";
 import { useState, useEffect } from "react";
 import "./CheckoutPage.css";
 import "./checkout-header.css";
-import CheckoutHeader from "./checkoutHeader";
-import PaymentSummary from "./PaymentSummary";
-import OrderSumamry from "./OrderSummary";
+import CheckoutHeader from "../../components/checkoutHeader";
+import PaymentSummary from "../../components/PaymentSummary";
+import OrderSumamry from "../../components/OrderSummary";
 
 function CheckoutPage({ cart }) {
   const [deliveryOptions, setDeliveryOptions] = useState([]);

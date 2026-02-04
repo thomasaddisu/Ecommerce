@@ -2,9 +2,9 @@ import axios from "axios";
 import { useEffect, useState } from "react";
 import Header from "../../components/Header";
 import "./homepage.css";
-import ProductGrid from "./ProductGrid";
+import ProductGrid from "../../components/ProductGrid";
 
-function HomePage({ cart }) {
+function HomePage({ cart, loadCart}) {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ function HomePage({ cart }) {
 
       <Header cart={cart}></Header>
       <div className="home-page">
-        <ProductGrid products={products} />
+        <ProductGrid products={products} loadCart={loadCart}/>
       </div>
     </>
   );
