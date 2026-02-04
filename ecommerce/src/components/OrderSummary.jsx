@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import formatMoney from "../utils/money";
 import DeliveryOptions from "./DeliveryOptions";
 
-function OrderSumamry({cart, deliveryOptions}) {
+function OrderSumamry({ cart, deliveryOptions, loadCart }) {
   return (
     <>
       <div className="order-summary">
@@ -56,7 +56,11 @@ function OrderSumamry({cart, deliveryOptions}) {
                       <div className="delivery-options-title">
                         Choose a delivery option:
                       </div>
-                      <DeliveryOptions deliveryOptions={deliveryOptions} cartItem={cartItem} />
+                      <DeliveryOptions
+                        deliveryOptions={deliveryOptions}
+                        cartItem={cartItem}
+                        loadCart={loadCart}
+                      />
                     </div>
                   </div>
                 </div>
