@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import formatMoney from "../../utils/money";
+import formatMoney from "../utils/money";
 
 export default function ProductGrid({ products }) {
   return (

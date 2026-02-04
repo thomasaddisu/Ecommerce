@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
-import formatMoney from "../../utils/money";
-import DeliveryOptions from "./DeliveryOptions";
+import formatMoney from "../utils/money";
+import DeliveryOptions from "../pages/checkout/DeliveryOptions";
 
 function OrderSumamry({cart, deliveryOptions}) {
   return (
