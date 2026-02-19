@@ -1,8 +1,9 @@
-import {it, expect, describe, vi} from 'vitest'
-import { render, screen } from '@testing-library/react'
+import {it, expect, describe, vi} from 'vitest'  // vi is use to create mock(mock means create a fake fun that does not do anything) function in the test and we can check if the function is called or not and how many times it is called and with what arguments it is called
+import { render, screen } from '@testing-library/react'  // render is use to render the component in the test(in fake web page) / screen is use to query the element in the test
 import Product from './Product'
 
 // we do here integration test a test for multiple piece of codes in here for format money loadcart and other in the product components
+
 
 describe('Product Component',()=>{
     const product =  {
@@ -19,26 +20,29 @@ describe('Product Component',()=>{
 
   const loadCart = vi.fn();
 
-    it('display the product detail correctly', ()=>{
-        render(<Product product={product} loadCart={loadCart}/>);
-        expect(
-            screen.getByText('Black and Gray Athletic Cotton Socks - 6 Pairs')
-        ).toBeInTheDocument();
+  it('display the product detail correctly', ()=>{
+    render(<Product product={product} loadCart={loadCart}/>);
+    expect(
+        screen.getByText("Black and Gray Athletic Cotton Socks - 6 Pairs")
+    ).toBeInTheDocument();
 
-        expect(
-            screen.getByText('$10.90')
-        ).toBeInTheDocument();
+    expect(
+        screen.getByText('$10.90')
+    ).toBeInTheDocument();
 
-        expect(
-            screen.getByTestId('product-image')
-        ).toHaveAttribute('src','images/products/athletic-cotton-socks-6-pairs.jpg');
+    expect(
+        screen.getByTestId('product-image')
+    ).toHaveAttribute('src','images/products/athletic-cotton-socks-6-pairs.jpg');
 
-        expect(
-            screen.getByTestId("product-rating-stars")
-        ).toHaveAttribute('src',"images/ratings/rating-45.png")
+    expect(
+        screen.getByTestId("product-rating-stars")
+    ).toHaveAttribute('src',"images/ratings/rating-45.png")
 
-        expect(
-            screen.getByText('87')
-        ).toBeInTheDocument();
-    })
-}) 
+    expect(
+        screen.getByText('87')
+    ).toBeInTheDocument();
+
+  })
+})
+
+
