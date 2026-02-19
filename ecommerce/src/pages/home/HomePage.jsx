@@ -10,8 +10,8 @@ function HomePage({ cart, loadCart}) {
   useEffect(() => {
     const featchProduct = async () => {
       try {
-        const response = await axios.get("api/products");
-        setProducts(response.data);
+        const response = await axios.get("/api/products");
+        setProducts(response.data); 
       } catch (error) {
         console.error(error);
       }

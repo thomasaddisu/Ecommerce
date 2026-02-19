@@ -1,7 +1,7 @@
 import { it, expect, describe, beforeEach, vi } from "vitest"; // vi is use to create mock(mock means create a fake fun that does not do anything) function in the test and we can check if the function is called or not and how many times it is called and with what arguments it is called
 import { render, screen } from "@testing-library/react"; // render is use to render the component in the test(in fake web page) / screen is use to query the element in the test
-import userEvent from '@testing-library/user-event' // 
-import axios from "axios";
+import userEvent from '@testing-library/user-event' // useEvent is
+import axios from "axios"; 
 import Product from "./Product";
 
 // we do here integration test a test for multiple piece of codes in here for format money loadcart and other in the product components
