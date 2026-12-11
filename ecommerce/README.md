@@ -1,12 +1,41 @@
-# React + Vite
+# Ecommerce Frontend (`ecommerce/`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite storefront for browsing and searching products, signing in, managing a personal cart, selecting delivery options, placing orders, and viewing order history.
 
-Currently, two official plugins are available:
+## Features
+- **Public Storefront (`/`):** Browse products, filter via header search (`/?search=...`), and select item quantities (`1–10`).
+- **Authentication (`/login`):** Sign in or create an account with redirect back to the requested page. Adding items to the cart or opening `/checkout`, `/orders`, or `/tracking` requires authentication.
+- **Checkout (`/checkout`):** Review cart items, switch delivery options, delete items, view backend-calculated payment summary, and place orders.
+- **Orders (`/orders`) & Tracking (`/tracking`):** View order history with itemized products, delivery dates, and totals.
+- **Vercel SPA Routing:** Configured in [vercel.json](./vercel.json) so direct visits or refreshes on nested routes serve `index.html`.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Scripts
 
-## Expanding the ESLint configuration
+```bash
+npm install      # Install dependencies
+npm run dev      # Start Vite dev server (http://localhost:5173)
+npm run build    # Build production bundle to dist/
+npm run preview  # Preview production bundle locally
+npm run lint     # Run ESLint
+npm test         # Run Vitest + React Testing Library suite
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Environment Variables
+
+Copy `.env.example` to `.env` when targeting a non-proxied API:
+
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+- **Local dev:** If `VITE_API_URL` is unset, [vite.config.js](./vite.config.js) proxies `/api` and `/images` to `http://localhost:3000`.
+- **Vercel:** Set `VITE_API_URL` in **Project Settings → Environment Variables** to your deployed backend URL (without a trailing slash) and redeploy.
+
+## Key Files
+- [src/api/client.js](./src/api/client.js) — Centralized Axios client (`VITE_API_URL`, `Bearer` token attachment, `401` session cleanup, image URL helper)
+- [src/context/AuthContext.jsx](./src/context/AuthContext.jsx) — User session state (`login`, `register`, `logout`, `/api/auth/me` hydration)
+- [src/components/ProtectedRoute.jsx](./src/components/ProtectedRoute.jsx) — Route guard redirecting unauthenticated users to `/login`
+- [src/components/Header.jsx](./src/components/Header.jsx) — Brand header, controlled product search form, auth controls, and live cart badge
+- [src/pages/home/HomePage.jsx](./src/pages/home/HomePage.jsx) — Product catalog and `?search=` filtering
+- [src/pages/checkout/CheckoutPage.jsx](./src/pages/checkout/CheckoutPage.jsx) — Delivery options, cart summary, and order placement
+- [src/pages/orders/OrdersPage.jsx](./src/pages/orders/OrdersPage.jsx) — Authenticated user's order history
