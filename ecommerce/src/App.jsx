@@ -1,37 +1,69 @@
-import { Routes, Route} from 'react-router'
-import { useState, useEffect } from 'react'
-import HomePage from './pages/home/HomePage'
-import CheckoutPage from './pages/checkout/CheckoutPage'
-import './App.css'
-import { OrdersPage } from './pages/orders/OrdersPage'
-import TrackingPage from './pages/TrackingPage'
-import axios from 'axios'
-
-
+import { Routes, Route } from 'react-router';
+import { useState, useEffect, useCallback } from 'react';
+import HomePage from './pages/home/HomePage';
+import CheckoutPage from './pages/checkout/CheckoutPage';
+import './App.css';
+import { OrdersPage } from './pages/orders/OrdersPage';
+import TrackingPage from './pages/TrackingPage';
+import AuthPage from './pages/auth/AuthPage';
+import ProtectedRoute from './components/ProtectedRoute';
+import apiClient from './api/client';
+import { useAuth } from './context/AuthContext';
 
 function App() {
-    const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState([]);
+  const { user } = useAuth();
 
-    const loadCart = async () => {
-        const res = await axios.get('api/cart-items?expand=product');
+  const loadCart = useCallback(async () => {
+    if (!user) {
+      setCart([]);
+      return;
+    }
 
-        setCart(res.data)
-      }
+    try {
+      const res = await apiClient.get('/api/cart-items?expand=product');
+      setCart(res.data);
+    } catch {
+      setCart([]);
+    }
+  }, [user]);
 
-    useEffect(()=>{
-      loadCart();
-    },[])
+  useEffect(() => {
+    loadCart();
+  }, [loadCart]);
+
   return (
     <>
       <Routes>
-        <Route path='/' element={<HomePage cart={cart} loadCart={loadCart}/>}/> 
-        <Route path='checkout' element={<CheckoutPage cart={cart} loadCart={loadCart}/>}/>
-        <Route path='orders' element={<OrdersPage cart={cart}/>} />
-        <Route path='tracking' element={<TrackingPage/>} />
+        <Route path="/" element={<HomePage cart={cart} loadCart={loadCart} />} />
+        <Route path="/login" element={<AuthPage />} />
+        <Route
+          path="/checkout"
+          element={
+            <ProtectedRoute>
+              <CheckoutPage cart={cart} loadCart={loadCart} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute>
+              <OrdersPage cart={cart} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tracking"
+          element={
+            <ProtectedRoute>
+              <TrackingPage cart={cart} />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
-      
     </>
-  )
+  );
 }
 
-export default App
+export default App;

@@ -1,51 +1,63 @@
 import { useState } from "react";
-import axios from "axios";
+import { useNavigate } from "react-router";
+import apiClient, { resolveImageUrl } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import formatMoney from "../utils/money";
 
-// function added() {
-//     return(
-//         <>
-//         <span style={{color:"rgb(25, 135, 84)"}}>Added</span>
-//         </>
-//     )
-// }
 function Product({ product, loadCart }) {
   const [quantity, setQuantity] = useState(1);
   const [isAdded, setIsAdded] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   const addToCart = async () => {
-    await axios.post('/api/cart-items',{
+    setErrorMessage("");
+    if (!user) {
+      navigate("/login?redirect=/");
+      return;
+    }
+
+    try {
+      await apiClient.post("/api/cart-items", {
         productId: product.id,
-        quantity
-    })
-    loadCart();
-    setIsAdded(true);
-    setTimeout(()=>setIsAdded(false),2000)
-  }
+        quantity,
+      });
+      await loadCart();
+      setIsAdded(true);
+      setTimeout(() => setIsAdded(false), 2000);
+    } catch (err) {
+      setErrorMessage(err.response?.data?.error || "Could not add item to cart");
+    }
+  };
 
   const selectQuantity = (event) => {
-            const quantitySelected = Number(event.target.value);
-            setQuantity(quantitySelected);
-          }
+    const quantitySelected = Number(event.target.value);
+    setQuantity(quantitySelected);
+  };
 
   return (
-  <div className="product-container"
-    data-testid='product-container'
-  >
+    <div
+      className="product-container"
+      data-testid="product-container"
+    >
       <div className="product-image-container">
-        <img className="product-image"
-            data-testid="product-image"
-            src={product.image} 
-         />
+        <img
+          className="product-image"
+          data-testid="product-image"
+          src={resolveImageUrl(product.image)}
+          alt={product.name}
+        />
       </div>
 
       <div className="product-name limit-text-to-2-lines">{product.name}</div>
 
       <div className="product-rating-container">
         <img
-          className = "product-rating-stars"
-          data-testid = "product-rating-stars"
-          src={`images/ratings/rating-${product.rating.stars * 10}.png`}
+          className="product-rating-stars"
+          data-testid="product-rating-stars"
+          src={`/images/ratings/rating-${product.rating.stars * 10}.png`}
+          alt={`${product.rating.stars} stars`}
         />
         <div className="product-rating-count link-primary">
           {product.rating.count}
@@ -74,14 +86,23 @@ function Product({ product, loadCart }) {
 
       <div className="product-spacer"></div>
 
-      <div className="added-to-cart" style={{opacity:isAdded ? 1: 0,transition:"opacity 0.3s ease"}}>
-        <img src="images/icons/checkmark.png" />
+      <div
+        className="added-to-cart"
+        style={{ opacity: isAdded ? 1 : 0, transition: "opacity 0.3s ease" }}
+      >
+        <img src="/images/icons/checkmark.png" alt="" />
         Added
       </div>
 
+      {errorMessage && (
+        <div style={{ color: "#991b1b", fontSize: "12px", marginBottom: "6px" }}>
+          {errorMessage}
+        </div>
+      )}
+
       <button
         className="add-to-cart-button button-primary"
-        data-testid = 'add-to-cart-button'
+        data-testid="add-to-cart-button"
         onClick={addToCart}
       >
         Add to Cart
