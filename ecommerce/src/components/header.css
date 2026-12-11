@@ -13,6 +13,7 @@
   left: 0;
   right: 0;
   height: 60px;
+  z-index: 100;
 }
 
 .header .left-section {
@@ -73,6 +74,7 @@
   font-size: 16px;
   height: 38px;
   padding-left: 15px;
+  padding-right: 10px;
   border: none;
   border-top-left-radius: 5px;
   border-bottom-left-radius: 5px;
@@ -84,10 +86,11 @@
   background-color: rgb(186, 255, 190);
   border: none;
   width: 45px;
-  height: 40px;
+  height: 38px;
   border-top-right-radius: 5px;
   border-bottom-right-radius: 5px;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .header .search-icon {
@@ -135,7 +138,6 @@
 
 .header .orders-link {
   color: white;
-
   display: flex;
   align-items: center;
   padding-left: 13px;
@@ -152,30 +154,40 @@
   color: white;
   display: flex;
   align-items: center;
+  gap: 6px;
+}
+
+.header .cart-icon-wrapper {
   position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .header .cart-icon {
-  width: 38px;
+  width: 34px;
 }
 
 .header .cart-text {
-  margin-left: 5px;
   font-size: 15px;
   font-weight: 700;
 }
 
 .header .cart-quantity {
-  color: rgb(8, 79, 45);
-  font-size: 14px;
-  font-weight: 700;
-
   position: absolute;
-  top: 8.5px;
-  right: 46px;
-
-  width: 26px;
-  text-align: center;
+  top: -6px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: rgb(186, 255, 190);
+  color: rgb(8, 79, 45);
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
 .logo-text {
@@ -187,8 +199,6 @@
   white-space: nowrap;
 }
 
-.logo-k {
-  color: #4d5158;
-  font-weight: 800;
+.header .logo-text {
+  color: #ffffff;
 }
-

@@ -22,8 +22,9 @@ function App() {
 
     try {
       const res = await apiClient.get('/api/cart-items?expand=product');
-      setCart(res.data);
-    } catch {
+      setCart(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      console.error('Failed to load cart:', err);
       setCart([]);
     }
   }, [user]);
