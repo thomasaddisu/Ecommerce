@@ -1,51 +1,33 @@
 import express from 'express';
-import { sequelize } from '../models/index.js';
-import { Product } from '../models/Product.js';
-import { DeliveryOption } from '../models/DeliveryOption.js';
 import { CartItem } from '../models/CartItem.js';
 import { Order } from '../models/Order.js';
-import { defaultProducts } from '../defaultData/defaultProducts.js';
-import { defaultDeliveryOptions } from '../defaultData/defaultDeliveryOptions.js';
-import { defaultCart } from '../defaultData/defaultCart.js';
-import { defaultOrders } from '../defaultData/defaultOrders.js';
+import { User } from '../models/User.js';
+import { Product } from '../models/Product.js';
+import { DeliveryOption } from '../models/DeliveryOption.js';
+import { seedDefaults } from '../db/seed.js';
+import { asyncHandler } from '../middleware/asyncHandler.js';
 
 const router = express.Router();
 
-router.post('/', async (req, res) => {
-  await sequelize.sync({ force: true });
+router.post('/', asyncHandler(async (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(403).json({ error: 'Reset endpoint is disabled in production' });
+  }
 
-  const timestamp = Date.now();
+  const configuredSecret = process.env.ADMIN_RESET_SECRET;
+  if (configuredSecret && req.get('x-admin-secret') !== configuredSecret) {
+    return res.status(403).json({ error: 'Forbidden' });
+  }
 
-  const productsWithTimestamps = defaultProducts.map((product, index) => ({
-    ...product,
-    createdAt: new Date(timestamp + index),
-    updatedAt: new Date(timestamp + index)
-  }));
+  await CartItem.destroy({ where: {} });
+  await Order.destroy({ where: {} });
+  await User.destroy({ where: {} });
+  await Product.destroy({ where: {} });
+  await DeliveryOption.destroy({ where: {} });
 
-  const deliveryOptionsWithTimestamps = defaultDeliveryOptions.map((option, index) => ({
-    ...option,
-    createdAt: new Date(timestamp + index),
-    updatedAt: new Date(timestamp + index)
-  }));
+  await seedDefaults();
 
-  const cartItemsWithTimestamps = defaultCart.map((item, index) => ({
-    ...item,
-    createdAt: new Date(timestamp + index),
-    updatedAt: new Date(timestamp + index)
-  }));
-
-  const ordersWithTimestamps = defaultOrders.map((order, index) => ({
-    ...order,
-    createdAt: new Date(timestamp + index),
-    updatedAt: new Date(timestamp + index)
-  }));
-
-  await Product.bulkCreate(productsWithTimestamps);
-  await DeliveryOption.bulkCreate(deliveryOptionsWithTimestamps);
-  await CartItem.bulkCreate(cartItemsWithTimestamps);
-  await Order.bulkCreate(ordersWithTimestamps);
-
-  res.status(204).send();
-});
+  return res.status(204).send();
+}));
 
 export default router;

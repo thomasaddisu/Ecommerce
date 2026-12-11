@@ -1,63 +1,97 @@
 import express from 'express';
+import { z } from 'zod';
 import { CartItem } from '../models/CartItem.js';
 import { Product } from '../models/Product.js';
 import { DeliveryOption } from '../models/DeliveryOption.js';
+import { requireAuth } from '../middleware/auth.js';
+import { asyncHandler } from '../middleware/asyncHandler.js';
+import { validateBody } from '../middleware/validate.js';
 
 const router = express.Router();
 
-router.get('/', async (req, res) => {
-  const expand = req.query.expand;
-  let cartItems = await CartItem.findAll();
-
-  if (expand === 'product') {
-    cartItems = await Promise.all(cartItems.map(async (item) => {
-      const product = await Product.findByPk(item.productId);
-      return {
-        ...item.toJSON(),
-        product
-      };
-    }));
-  }
-
-  res.json(cartItems);
+const addToCartSchema = z.object({
+  productId: z.string().trim().min(1, 'Product ID is required'),
+  quantity: z.number().int('Quantity must be an integer').min(1, 'Quantity must be between 1 and 10').max(10, 'Quantity must be between 1 and 10'),
 });
 
-router.post('/', async (req, res) => {
+const updateCartSchema = z.object({
+  quantity: z.number().int('Quantity must be an integer').min(1, 'Quantity must be between 1 and 10').max(10, 'Quantity must be between 1 and 10').optional(),
+  deliveryOptionId: z.string().trim().min(1).optional(),
+}).refine((data) => data.quantity !== undefined || data.deliveryOptionId !== undefined, {
+  message: 'At least one of quantity or deliveryOptionId is required',
+});
+
+router.use(requireAuth);
+
+router.get('/', asyncHandler(async (req, res) => {
+  const expand = req.query.expand;
+  const includeProduct = expand === 'product';
+
+  const cartItems = await CartItem.findAll({
+    where: { userId: req.user.id },
+    ...(includeProduct ? { include: [{ model: Product }] } : {}),
+  });
+
+  if (includeProduct) {
+    const formatted = cartItems.map((item) => {
+      const json = item.toJSON();
+      const product = json.Product || null;
+      delete json.Product;
+      return {
+        ...json,
+        product,
+      };
+    });
+    return res.json(formatted);
+  }
+
+  return res.json(cartItems);
+}));
+
+router.post('/', validateBody(addToCartSchema), asyncHandler(async (req, res) => {
   const { productId, quantity } = req.body;
 
   const product = await Product.findByPk(productId);
   if (!product) {
-    return res.status(400).json({ error: 'Product not found' });
+    return res.status(404).json({ error: 'Product not found' });
   }
 
-  if (typeof quantity !== 'number' || quantity < 1 || quantity > 10) {
-    return res.status(400).json({ error: 'Quantity must be a number between 1 and 10' });
-  }
+  let cartItem = await CartItem.findOne({
+    where: { userId: req.user.id, productId },
+  });
 
-  let cartItem = await CartItem.findOne({ where: { productId } });
   if (cartItem) {
-    cartItem.quantity += quantity;
+    const nextQuantity = cartItem.quantity + quantity;
+    if (nextQuantity > 10) {
+      return res.status(400).json({ error: 'Quantity for a single product cannot exceed 10' });
+    }
+    cartItem.quantity = nextQuantity;
     await cartItem.save();
-  } else {
-    cartItem = await CartItem.create({ productId, quantity, deliveryOptionId: "1" });
+    return res.status(200).json(cartItem);
   }
 
-  res.status(201).json(cartItem);
-});
+  cartItem = await CartItem.create({
+    userId: req.user.id,
+    productId,
+    quantity,
+    deliveryOptionId: '1',
+  });
 
-router.put('/:productId', async (req, res) => {
+  return res.status(201).json(cartItem);
+}));
+
+router.put('/:productId', validateBody(updateCartSchema), asyncHandler(async (req, res) => {
   const { productId } = req.params;
   const { quantity, deliveryOptionId } = req.body;
 
-  const cartItem = await CartItem.findOne({ where: { productId } });
+  const cartItem = await CartItem.findOne({
+    where: { userId: req.user.id, productId },
+  });
   if (!cartItem) {
     return res.status(404).json({ error: 'Cart item not found' });
   }
 
   if (quantity !== undefined) {
-    if (typeof quantity !== 'number' || quantity < 1) {
-      return res.status(400).json({ error: 'Quantity must be a number greater than 0' });
-    }
     cartItem.quantity = quantity;
   }
 
@@ -70,19 +104,21 @@ router.put('/:productId', async (req, res) => {
   }
 
   await cartItem.save();
-  res.json(cartItem);
-});
+  return res.json(cartItem);
+}));
 
-router.delete('/:productId', async (req, res) => {
+router.delete('/:productId', asyncHandler(async (req, res) => {
   const { productId } = req.params;
 
-  const cartItem = await CartItem.findOne({ where: { productId } });
+  const cartItem = await CartItem.findOne({
+    where: { userId: req.user.id, productId },
+  });
   if (!cartItem) {
     return res.status(404).json({ error: 'Cart item not found' });
   }
 
   await cartItem.destroy();
-  res.status(204).send();
-});
+  return res.status(204).send();
+}));
 
 export default router;
