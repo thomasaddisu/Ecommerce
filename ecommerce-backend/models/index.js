@@ -1,8 +1,11 @@
+import 'dotenv/config';
 import { Sequelize } from 'sequelize';
 import sqlJsAsSqlite3 from 'sql.js-as-sqlite3';
 import fs from 'fs';
 
-const isUsingRDS = process.env.RDS_HOSTNAME && process.env.RDS_USERNAME && process.env.RDS_PASSWORD;
+const isTest = process.env.NODE_ENV === 'test';
+const databaseUrl = !isTest ? process.env.DATABASE_URL : undefined;
+const isUsingRDS = !isTest && !databaseUrl && process.env.RDS_HOSTNAME && process.env.RDS_USERNAME && process.env.RDS_PASSWORD;
 const dbType = process.env.DB_TYPE || 'mysql';
 const defaultPorts = {
   mysql: 3306,
@@ -11,8 +14,33 @@ const defaultPorts = {
 const defaultPort = defaultPorts[dbType];
 
 export let sequelize;
+export let isPostgres = false;
 
-if (isUsingRDS) {
+if (databaseUrl) {
+  isPostgres = true;
+  const useSsl = process.env.DB_SSL !== 'false';
+  sequelize = new Sequelize(databaseUrl, {
+    dialect: 'postgres',
+    logging: false,
+    pool: {
+      max: 5,
+      min: 0,
+      acquire: 30000,
+      idle: 10000,
+    },
+    ...(useSsl
+      ? {
+        dialectOptions: {
+          ssl: {
+            require: true,
+            rejectUnauthorized: false,
+          },
+        },
+      }
+      : {}),
+  });
+} else if (isUsingRDS) {
+  isPostgres = dbType === 'postgres';
   sequelize = new Sequelize({
     database: process.env.RDS_DB_NAME,
     username: process.env.RDS_USERNAME,
@@ -20,27 +48,32 @@ if (isUsingRDS) {
     host: process.env.RDS_HOSTNAME,
     port: process.env.RDS_PORT || defaultPort,
     dialect: dbType,
-    logging: false
+    logging: false,
   });
 } else {
   sequelize = new Sequelize({
     dialect: 'sqlite',
     dialectModule: sqlJsAsSqlite3,
-    logging: false
+    logging: false,
   });
 
-  // Save database to file after write operations.
-  sequelize.addHook('afterCreate', saveDatabaseToFile);
-  sequelize.addHook('afterDestroy', saveDatabaseToFile);
-  sequelize.addHook('afterUpdate', saveDatabaseToFile);
-  sequelize.addHook('afterSave', saveDatabaseToFile);
-  sequelize.addHook('afterUpsert', saveDatabaseToFile);
-  sequelize.addHook('afterBulkCreate', saveDatabaseToFile);
-  sequelize.addHook('afterBulkDestroy', saveDatabaseToFile);
-  sequelize.addHook('afterBulkUpdate', saveDatabaseToFile);
+  if (!isTest) {
+    // Persist SQLite database locally in non-test environments when no managed DB is configured.
+    sequelize.addHook('afterCreate', saveDatabaseToFile);
+    sequelize.addHook('afterDestroy', saveDatabaseToFile);
+    sequelize.addHook('afterUpdate', saveDatabaseToFile);
+    sequelize.addHook('afterSave', saveDatabaseToFile);
+    sequelize.addHook('afterUpsert', saveDatabaseToFile);
+    sequelize.addHook('afterBulkCreate', saveDatabaseToFile);
+    sequelize.addHook('afterBulkDestroy', saveDatabaseToFile);
+    sequelize.addHook('afterBulkUpdate', saveDatabaseToFile);
+  }
 }
 
 export async function saveDatabaseToFile() {
+  if (isTest || databaseUrl || isUsingRDS) {
+    return;
+  }
   const dbInstance = await sequelize.connectionManager.getConnection();
   const binaryArray = dbInstance.database.export();
   const buffer = Buffer.from(binaryArray);
