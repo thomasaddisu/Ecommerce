@@ -1,19 +1,35 @@
-import { it, expect, describe, beforeEach, vi } from "vitest"; // vi is use to create mock(mock means create a fake fun that does not do anything) function in the test and we can check if the function is called or not and how many times it is called and with what arguments it is called
-import { render, screen } from "@testing-library/react"; // render is use to render the component in the test(in fake web page) / screen is use to query the element in the test
-import userEvent from '@testing-library/user-event' // useEvent is
-import axios from "axios"; 
+import { it, expect, describe, beforeEach, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes } from "react-router";
+import apiClient from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import Product from "./Product";
 
-// we do here integration test a test for multiple piece of codes in here for format money loadcart and other in the product components
+vi.mock("../api/client", async () => {
+  const actual = await vi.importActual("../api/client");
+  return {
+    ...actual,
+    default: {
+      get: vi.fn(),
+      post: vi.fn(),
+      put: vi.fn(),
+      delete: vi.fn(),
+    },
+  };
+});
 
-vi.mock('axios')// mock the axios module to prevent actual API calls during testing
+vi.mock("../context/AuthContext", () => ({
+  useAuth: vi.fn(),
+}));
 
 describe("Product Component", () => {
   let product;
   let loadCart;
 
-  beforeEach(()=>{
-      product = {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    product = {
       id: "e43638ce-6aa0-4b85-b27f-e1d07eb678c6",
       image: "images/products/athletic-cotton-socks-6-pairs.jpg",
       name: "Black and Gray Athletic Cotton Socks - 6 Pairs",
@@ -25,15 +41,16 @@ describe("Product Component", () => {
       keywords: ["socks", "sports", "apparel"],
     };
 
-     loadCart = vi.fn();
-  }
+    loadCart = vi.fn();
+    useAuth.mockReturnValue({ user: { id: "user-1", name: "Alice", email: "alice@example.com" } });
+  });
 
-  )
-
-
-   
-  it("display the product detail correctly", () => {
-     render(<Product product={product} loadCart={loadCart} />);
+  it("displays the product detail correctly", () => {
+    render(
+      <MemoryRouter>
+        <Product product={product} loadCart={loadCart} />
+      </MemoryRouter>,
+    );
 
     expect(
       screen.getByText("Black and Gray Athletic Cotton Socks - 6 Pairs"),
@@ -43,30 +60,54 @@ describe("Product Component", () => {
 
     expect(screen.getByTestId("product-image")).toHaveAttribute(
       "src",
-      "images/products/athletic-cotton-socks-6-pairs.jpg",
+      "/images/products/athletic-cotton-socks-6-pairs.jpg",
     );
 
     expect(screen.getByTestId("product-rating-stars")).toHaveAttribute(
       "src",
-      "images/ratings/rating-45.png",
+      "/images/ratings/rating-45.png",
     );
 
     expect(screen.getByText("87")).toBeInTheDocument();
   });
 
-  it('add product to a cart', async ()=>{
-     render(<Product product={product} loadCart={loadCart} />);
+  it("adds product to cart when authenticated", async () => {
+    apiClient.post.mockResolvedValueOnce({ data: {} });
+
+    render(
+      <MemoryRouter>
+        <Product product={product} loadCart={loadCart} />
+      </MemoryRouter>,
+    );
 
     const user = userEvent.setup();
-    await user.click(screen.getByTestId('add-to-cart-button'))
-    expect(axios.post).toHaveBeenCalledWith(
-      '/api/cart-items',
+    await user.click(screen.getByTestId("add-to-cart-button"));
+    expect(apiClient.post).toHaveBeenCalledWith(
+      "/api/cart-items",
       {
-        productId:'e43638ce-6aa0-4b85-b27f-e1d07eb678c6',
-        quantity:1
-      }
-    )
+        productId: "e43638ce-6aa0-4b85-b27f-e1d07eb678c6",
+        quantity: 1,
+      },
+    );
     expect(loadCart).toHaveBeenCalled();
-  })
- 
+  });
+
+  it("redirects to login when unauthenticated user clicks Add to Cart", async () => {
+    useAuth.mockReturnValue({ user: null });
+
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes>
+          <Route path="/" element={<Product product={product} loadCart={loadCart} />} />
+          <Route path="/login" element={<div>Login Page</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId("add-to-cart-button"));
+
+    expect(apiClient.post).not.toHaveBeenCalled();
+    expect(screen.getByText("Login Page")).toBeInTheDocument();
+  });
 });

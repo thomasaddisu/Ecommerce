@@ -1,18 +1,36 @@
-import { it, describe, beforeEach, vi, expect } from "vitest"; // vi is use to create mock(mock means create a fake fun that does not do anything) function in the test and we can check if the function is called or not and how many times it is called and with what arguments it is called
-import { render, screen, within } from "@testing-library/react"; // render is use to render the component in the test(in fake web page) / screen is use to query the element in the test
+import { it, describe, beforeEach, vi, expect } from "vitest";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import axios from "axios";
+import apiClient from "../../api/client";
+import { useAuth } from "../../context/AuthContext";
 import HomePage from "./HomePage";
 
-vi.mock("axios");
+vi.mock("../../api/client", async () => {
+  const actual = await vi.importActual("../../api/client");
+  return {
+    ...actual,
+    default: {
+      get: vi.fn(),
+      post: vi.fn(),
+      put: vi.fn(),
+      delete: vi.fn(),
+    },
+  };
+});
+
+vi.mock("../../context/AuthContext", () => ({
+  useAuth: vi.fn(),
+}));
 
 describe("Homepage component", () => {
   let loadCart;
 
   beforeEach(() => {
+    vi.clearAllMocks();
     loadCart = vi.fn();
+    useAuth.mockReturnValue({ user: null, logout: vi.fn() });
 
-    axios.get.mockImplementation((urlPath) => {
+    apiClient.get.mockImplementation((urlPath) => {
       if (urlPath === "/api/products") {
         return Promise.resolve({
           data: [
@@ -41,30 +59,30 @@ describe("Homepage component", () => {
           ],
         });
       }
+      return Promise.resolve({ data: [] });
     });
   });
-  it("display the products correct", async () => {
+
+  it("displays the products correctly", async () => {
     render(
       <MemoryRouter>
         <HomePage cart={[]} loadCart={loadCart} />
       </MemoryRouter>,
     );
-    // lets find by test id
 
     const productContainers = await screen.findAllByTestId("product-container");
     expect(productContainers.length).toBe(2);
 
     expect(
-    within(productContainers[0]).getByText(
-      "Black and Gray Athletic Cotton Socks - 6 Pairs",
-    )
-).toBeInTheDocument();
+      within(productContainers[0]).getByText(
+        "Black and Gray Athletic Cotton Socks - 6 Pairs",
+      ),
+    ).toBeInTheDocument();
 
     expect(
-    within(productContainers[1]).getByText(
-      "Intermediate Size Basketball",
-    )
-).toBeInTheDocument();
-
+      within(productContainers[1]).getByText(
+        "Intermediate Size Basketball",
+      ),
+    ).toBeInTheDocument();
   });
 });
