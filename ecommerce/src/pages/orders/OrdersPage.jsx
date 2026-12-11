@@ -1,6 +1,7 @@
-import axios from "axios";
 import dayjs from "dayjs";
 import { useState, useEffect, Fragment } from "react";
+import { Link } from "react-router";
+import apiClient, { resolveImageUrl } from "../../api/client";
 import formatMoney from "../../utils/money";
 import "./OrdersPage.css";
 import Header from "../../components/Header";
@@ -10,10 +11,14 @@ export function OrdersPage({ cart }) {
 
   useEffect(() => {
     const fetchOrderData = async () => {
-      const res = await axios.get("/api/orders?expand=products");
-      setOrders(res.data)
-    }
-    
+      try {
+        const res = await apiClient.get("/api/orders?expand=products");
+        setOrders(res.data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+
     fetchOrderData();
   }, []);
 
@@ -51,14 +56,17 @@ export function OrdersPage({ cart }) {
                 <div className="order-details-grid">
                   {order.products.map((orderProduct) => {
                     return (
-                      <Fragment key={orderProduct.product.id}>
+                      <Fragment key={orderProduct.product?.id || orderProduct.productId}>
                         <div className="product-image-container">
-                          <img src={orderProduct.product.image} />
+                          <img
+                            src={resolveImageUrl(orderProduct.product?.image)}
+                            alt={orderProduct.product?.name || ""}
+                          />
                         </div>
 
                         <div className="product-details">
                           <div className="product-name">
-                            {orderProduct.product.name}
+                            {orderProduct.product?.name}
                           </div>
                           <div className="product-delivery-date">
                             Arriving on:{" "}
@@ -72,7 +80,8 @@ export function OrdersPage({ cart }) {
                           <button className="buy-again-button button-primary">
                             <img
                               className="buy-again-icon"
-                              src="images/icons/buy-again.png"
+                              src="/images/icons/buy-again.png"
+                              alt=""
                             />
                             <span className="buy-again-message">
                               Add to Cart
@@ -81,11 +90,11 @@ export function OrdersPage({ cart }) {
                         </div>
 
                         <div className="product-actions">
-                          <a href="/tracking">
+                          <Link to="/tracking">
                             <button className="track-package-button button-secondary">
                               Track package
                             </button>
-                          </a>
+                          </Link>
                         </div>
                       </Fragment>
                     );

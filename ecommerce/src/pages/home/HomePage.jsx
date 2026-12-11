@@ -1,29 +1,24 @@
-import axios from "axios";
 import { useEffect, useState } from "react";
+import apiClient from "../../api/client";
 import Header from "../../components/Header";
 import "./homepage.css";
 import ProductGrid from "../../components/ProductGrid";
 
-function HomePage({ cart, loadCart}) {
+function HomePage({ cart, loadCart }) {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    const featchProduct = async () => {
+    const fetchProducts = async () => {
       try {
-        const response = await axios.get("/api/products");
-        setProducts(response.data); 
+        const response = await apiClient.get("/api/products");
+        setProducts(response.data);
       } catch (error) {
         console.error(error);
       }
     };
 
-    featchProduct();
+    fetchProducts();
   }, []);
-
-  // fetch('http://localhost:3000/api/products')
-  // .then(res=>res.json())
-  // .then(data=>console.log(data))
-  // .catch(err=>console.error(err))
 
   return (
     <>
@@ -31,7 +26,7 @@ function HomePage({ cart, loadCart}) {
 
       <Header cart={cart}></Header>
       <div className="home-page">
-        <ProductGrid products={products} loadCart={loadCart}/>
+        <ProductGrid products={products} loadCart={loadCart} />
       </div>
     </>
   );
