@@ -34,9 +34,9 @@ export function AuthProvider({ children }) {
     const handleUnauthorized = () => {
       setUser(null);
     };
-    window.addEventListener('kalanix:unauthorized', handleUnauthorized);
+    window.addEventListener('ecommerce:unauthorized', handleUnauthorized);
     return () => {
-      window.removeEventListener('kalanix:unauthorized', handleUnauthorized);
+      window.removeEventListener('ecommerce:unauthorized', handleUnauthorized);
     };
   }, []);
 

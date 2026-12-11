@@ -1,10 +1,11 @@
 import axios from 'axios';
 
-const TOKEN_STORAGE_KEY = 'kalanix_auth_token';
+const TOKEN_STORAGE_KEY = 'ecommerce_auth_token';
+const LEGACY_TOKEN_KEY = 'kalanix_auth_token';
 
 export function getToken() {
   try {
-    return localStorage.getItem(TOKEN_STORAGE_KEY);
+    return localStorage.getItem(TOKEN_STORAGE_KEY) || localStorage.getItem(LEGACY_TOKEN_KEY);
   } catch {
     return null;
   }
@@ -13,6 +14,7 @@ export function getToken() {
 export function setToken(token) {
   try {
     localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
   } catch {
     // Ignore storage errors in restricted environments
   }
@@ -21,6 +23,7 @@ export function setToken(token) {
 export function clearToken() {
   try {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
   } catch {
     // Ignore storage errors
   }
@@ -54,7 +57,7 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401 && getToken()) {
       clearToken();
-      window.dispatchEvent(new Event('kalanix:unauthorized'));
+      window.dispatchEvent(new Event('ecommerce:unauthorized'));
     }
     return Promise.reject(error);
   }

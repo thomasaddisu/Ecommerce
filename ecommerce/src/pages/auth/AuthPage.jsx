@@ -50,7 +50,7 @@ export default function AuthPage() {
     <div className="auth-page">
       <div className="auth-brand">
         <Link to="/" className="auth-logo-link">
-          <span className="logo-k">K</span>alanix Shop
+          Ecommerce
         </Link>
       </div>
 
@@ -79,7 +79,7 @@ export default function AuthPage() {
         </div>
 
         <h1 className="auth-title">
-          {mode === 'login' ? 'Sign in to your account' : 'Create your Kalanix account'}
+          {mode === 'login' ? 'Sign in to your account' : 'Create your Ecommerce account'}
         </h1>
         <p className="auth-subtitle">
           Sign in before adding items to your cart, checking out, or viewing your orders.

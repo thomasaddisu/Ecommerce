@@ -9,7 +9,7 @@ function CheckoutHeader({ cart = [] }) {
       <div className="header-content">
         <div className="checkout-header-left-section">
           <Link to="/" className="header-link logo-text">
-            <span className="logo-k">K</span>alanix Shop
+            Ecommerce
           </Link>
         </div>
 
